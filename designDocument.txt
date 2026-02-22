@@ -1,0 +1,41 @@
+---------------- Design document -----------------------
+
+I'm planning to produce a flashcard app that gives a student practice with French verbs and the prepositions that generally follow them. For example, the app might show a sentence like this:
+
+    J'ai demandé __ Paul quel était son livre préféré.
+
+...and the student would have to decide whether to supply the word 'à', 'de', or nothing. After making the choice, the student could flip the card (electronically) and find out the right answer.
+
+
+See webPageMockup.png for images of the different states of the web app.
+
+Here are some other example sentences:
+
+    Les élèves se moquent __ Pierre. (The students make fun of Pierre.)
+    Je vais __ faire les courses. (I'm going to do the shopping.)
+    Tu as raison __ partir maintenant. (You are right to leave now.)
+
+
+Eventually, this app will have many verbs and will use timed repetition to help reinforce students' memories.
+
+I'm thinking that the data should be kept in a database. For example, each record would have:
+
+Verb/Verb Freq/sentence without preposition/correct preposition/translation in English
+
+The 'Verb Freq' indicates whether the verb is very frequently used, frequently used, sometimes used, or rarely used. This will allow students to start with the common verbs and then work up to lesser used ones.
+
+Ideally, I'd like the database to keep track of a student's progress. Using timed repetition, the app would more frequently cycle problematic verbs back to the student to practice, and cycle easier ones (ones the student has mastered) back less often.
+
+Suggested Steps
+1. I have a list of all the verbs I'd like to include (VerbsWithPrepositions.txt), but I don't have simple sample sentences for each one. Could you generate simple sentences for each, putting a blank where the preposition should go? The verb/preposition combination, the simple sentence, the correct preposition, and the translation, should be added to the database
+
+2. Could you look up how frequently each verb is used in common French speech? I'm thinking we could perhaps have four categories of frequency such as, 1) very frequently used, 2) frequently used, 3) sometimes used, 4) rarely used. For each verb/preposition in the database, add the frequency number to the record.
+
+3. We need a web front end that can display the flashcard, allow the user to provide an answer (à, de, or nothing) submit the answer and get a result. Also, it would be nice to have a button to display the translation, in case the user needs it.
+
+4. We need a way for a user to log in to start or continue a session. The log in will allow the database to implement the timed repetition customized for each user.
+
+5. We need a way for the user to specify if they want to test the 'very frequently used' verbs, the 'frequently used' verbs, or one of the other categories.
+
+
+
