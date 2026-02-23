@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>French Prepositions Flashcard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <h1>French Verb Prepositions</h1>
+
+    <!-- ── CARD ─────────────────────────────────────────── -->
+    <div class="card-scene">
+
+      <!-- FRONT: sentence + answer buttons -->
+      <div class="card" id="card-front">
+        <button class="help-btn" id="flip-btn" title="See translation">?</button>
+
+        <p class="sentence" id="sentence">Loading…</p>
+
+        <div class="answer-row" id="answer-row">
+          <button class="ans-btn" data-value="à">à</button>
+          <button class="ans-btn" data-value="de">de</button>
+          <button class="ans-btn" data-value="">-</button>
+        </div>
+      </div>
+
+      <!-- BACK: English translation -->
+      <div class="card hidden" id="card-back">
+        <p class="translation" id="translation"></p>
+        <button class="retour-btn" id="retour-btn">Retour</button>
+      </div>
+
+    </div><!-- /.card-scene -->
+
+    <!-- Next card button (appears after an answer is given) -->
+    <button class="next-btn hidden" id="next-btn">Prochain →</button>
+
+  </div><!-- /.page-wrapper -->
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

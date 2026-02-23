@@ -1,0 +1,175 @@
+/* ──────────────────────────────────────────────────────
+   Palette  (matched to the mockup's amber/orange look)
+   ────────────────────────────────────────────────────── */
+:root {
+  --card-bg:    #f5c97a;   /* main card background      */
+  --btn-bg:     #f5c97a;   /* answer button fill        */
+  --btn-border: #d4a032;   /* answer button border      */
+  --page-bg:    #fde8b0;   /* page background           */
+  --dot-color:  #e8c56a;   /* dotted-grid dots          */
+  --text:       #1a1a1a;
+  --correct:    #2a7a2a;
+  --wrong:      #cc2222;
+  --next-bg:    #e6a820;
+}
+
+/* ── Reset / base ───────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Georgia, serif;
+  background-color: var(--page-bg);
+  /* subtle dot grid matching the mockup */
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* ── Page wrapper ───────────────────────────────────── */
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  width: 100%;
+  max-width: 540px;
+}
+
+h1 {
+  font-size: 1.3rem;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+  color: #444;
+}
+
+/* ── Card scene ─────────────────────────────────────── */
+.card-scene {
+  width: 100%;
+}
+
+.card {
+  position: relative;
+  background: var(--card-bg);
+  border-radius: 8px;
+  padding: 2rem 2rem 1.8rem;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.15);
+}
+
+.hidden { display: none !important; }
+
+/* ── ? (flip) button ────────────────────────────────── */
+.help-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  background: var(--btn-bg);
+  border: 2px solid var(--btn-border);
+  border-radius: 6px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: var(--text);
+  line-height: 1;
+}
+.help-btn:hover { background: var(--btn-border); }
+
+/* ── Sentence ───────────────────────────────────────── */
+.sentence {
+  font-size: 1.3rem;
+  text-align: center;
+  line-height: 1.6;
+  padding: 0 1rem;
+}
+
+/* blank placeholder */
+.blank { letter-spacing: 0.1em; }
+
+/* correct / wrong inline spans (replace the __ ) */
+.correct-word {
+  text-decoration: underline;
+  text-decoration-color: var(--correct);
+  color: var(--correct);
+  font-weight: bold;
+}
+.wrong-word {
+  text-decoration: line-through;
+  color: var(--wrong);
+  font-weight: bold;
+}
+
+/* ── Answer buttons row ─────────────────────────────── */
+.answer-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.ans-btn {
+  width: 70px;
+  height: 44px;
+  background: var(--btn-bg);
+  border: 2px solid var(--btn-border);
+  border-radius: 6px;
+  font-size: 1.1rem;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.ans-btn:hover:not(:disabled) { background: var(--btn-border); }
+
+.ans-btn:disabled { cursor: default; opacity: 0.75; }
+
+.ans-btn.selected-correct {
+  background: #b8e6b0;
+  border-color: var(--correct);
+}
+.ans-btn.selected-wrong {
+  background: #f5b8b8;
+  border-color: var(--wrong);
+}
+
+/* ── Card back ──────────────────────────────────────── */
+.translation {
+  font-size: 1.3rem;
+  text-align: center;
+  font-style: italic;
+  padding: 0.5rem 1rem;
+}
+
+.retour-btn {
+  align-self: flex-end;
+  padding: 0.45rem 1.1rem;
+  background: var(--btn-bg);
+  border: 2px solid var(--btn-border);
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.retour-btn:hover { background: var(--btn-border); }
+
+/* ── Next card button ───────────────────────────────── */
+.next-btn {
+  padding: 0.6rem 2rem;
+  background: var(--next-bg);
+  border: 2px solid #c08010;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+.next-btn:hover { background: #c08010; color: #fff; }
