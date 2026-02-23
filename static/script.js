@@ -1,28 +1,115 @@
 /* ── State ─────────────────────────────────────────── */
-let currentCard = null;   // card object from /api/card
-let answered    = false;  // has the user picked an answer yet?
+let currentCard   = null;   // card object from /api/card
+let answered      = false;  // has the user picked an answer this card?
+let sessionActive = false;  // is a practice session running?
 
 /* ── DOM refs ───────────────────────────────────────── */
-const sentenceEl   = document.getElementById('sentence');
-const answerRow    = document.getElementById('answer-row');
-const ansBtns      = Array.from(document.querySelectorAll('.ans-btn'));
-const flipBtn      = document.getElementById('flip-btn');
-const cardFront    = document.getElementById('card-front');
-const cardBack     = document.getElementById('card-back');
-const translationEl = document.getElementById('translation');
-const retourBtn    = document.getElementById('retour-btn');
-const nextBtn      = document.getElementById('next-btn');
+const sentenceEl      = document.getElementById('sentence');
+const ansBtns         = Array.from(document.querySelectorAll('.ans-btn'));
+const flipBtn         = document.getElementById('flip-btn');
+const cardFront       = document.getElementById('card-front');
+const cardBack        = document.getElementById('card-back');
+const completeCard    = document.getElementById('complete-card');
+const completeMsgEl   = document.getElementById('complete-msg');
+const translationEl   = document.getElementById('translation');
+const retourBtn       = document.getElementById('retour-btn');
+const nextBtn         = document.getElementById('next-btn');
+const progressArea    = document.getElementById('progress-area');
+const progressText    = document.getElementById('progress-text');
+const progressFill    = document.getElementById('progress-bar-fill');
+const prefsOverlay    = document.getElementById('prefs-overlay');
+const prefsOpenBtn    = document.getElementById('prefs-open-btn');
+const prefsCancelBtn  = document.getElementById('prefs-cancel-btn');
+const startSessionBtn = document.getElementById('start-session-btn');
+const newSessionBtn   = document.getElementById('new-session-btn');
+const sessionSizeInput = document.getElementById('session-size-input');
+const freqRadios      = Array.from(document.querySelectorAll('input[name="freq"]'));
 
-/* ── Load a random card ─────────────────────────────── */
+/* ── Preferences panel ──────────────────────────────── */
+
+async function openPrefs() {
+  try {
+    const resp  = await fetch('/api/preferences');
+    const prefs = await resp.json();
+    sessionSizeInput.value = prefs.session_size || 10;
+    const freqVal = prefs.freq_pref == null ? '' : String(prefs.freq_pref);
+    freqRadios.forEach(r => { r.checked = (r.value === freqVal); });
+  } catch (e) { /* keep current UI values on error */ }
+  prefsOverlay.classList.remove('hidden');
+}
+
+function closePrefs() {
+  prefsOverlay.classList.add('hidden');
+}
+
+prefsOpenBtn.addEventListener('click', openPrefs);
+prefsCancelBtn.addEventListener('click', closePrefs);
+// Click outside the panel to close
+prefsOverlay.addEventListener('click', e => {
+  if (e.target === prefsOverlay) closePrefs();
+});
+
+/* ── Session ────────────────────────────────────────── */
+
+async function startSession() {
+  const freqRadio = freqRadios.find(r => r.checked);
+  const freqVal   = freqRadio ? freqRadio.value : '';
+  const size      = parseInt(sessionSizeInput.value, 10) || 10;
+  const freqPref  = freqVal === '' ? null : parseInt(freqVal, 10);
+
+  // Save preferences persistently
+  await fetch('/api/preferences', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ freq_pref: freqPref, session_size: size }),
+  });
+
+  // Start the session on the server
+  const resp = await fetch('/api/session/start', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ freq_pref: freqPref, session_size: size }),
+  });
+
+  if (!resp.ok) {
+    alert('No cards found for that frequency group. Try a different selection.');
+    return;
+  }
+
+  const status  = await resp.json();
+  sessionActive = true;
+  updateProgressBar(status);
+  closePrefs();
+  loadCard();
+}
+
+startSessionBtn.addEventListener('click', startSession);
+newSessionBtn.addEventListener('click', openPrefs);
+
+/* ── Progress bar ───────────────────────────────────── */
+
+function updateProgressBar(status) {
+  if (!status || !sessionActive) {
+    progressArea.classList.add('hidden');
+    return;
+  }
+  progressArea.classList.remove('hidden');
+  progressText.textContent = `Mastered: ${status.mastered} / ${status.total}`;
+  const pct = status.total > 0 ? (status.mastered / status.total) * 100 : 0;
+  progressFill.style.width = pct + '%';
+}
+
+/* ── Card loading ───────────────────────────────────── */
+
 async function loadCard() {
   answered = false;
   nextBtn.classList.add('hidden');
   cardBack.classList.add('hidden');
+  completeCard.classList.add('hidden');
   cardFront.classList.remove('hidden');
 
-  // Reset buttons
   ansBtns.forEach(b => {
-    b.disabled = false;
+    b.disabled  = false;
     b.className = 'ans-btn';
   });
 
@@ -30,28 +117,21 @@ async function loadCard() {
   if (!resp.ok) { sentenceEl.textContent = 'Error loading card.'; return; }
 
   currentCard = await resp.json();
-
-  // Render sentence: replace __ with a styled blank span
-  sentenceEl.innerHTML = formatSentence(currentCard.sentence, null, null);
+  sentenceEl.innerHTML      = formatSentence(currentCard.sentence, null, null);
   translationEl.textContent = currentCard.translation;
 }
 
-/* ── Format sentence HTML ───────────────────────────── */
+/* ── Sentence formatting ────────────────────────────── */
+
 function formatSentence(raw, chosenPrep, correctPrep) {
-  // chosenPrep / correctPrep are null when displaying the unanswered card
   if (chosenPrep === null) {
-    // Show the blank as underscores
     return raw.replace('__', '<span class="blank">__</span>');
   }
-
   const wasCorrect = (chosenPrep === correctPrep);
-
   if (wasCorrect) {
-    // Show chosen word (= correct) underlined in green
     const display = chosenPrep === '' ? '-' : chosenPrep;
     return raw.replace('__', `<span class="correct-word">${display}</span>`);
   } else {
-    // Show chosen word struck-through in red, then show correct word underlined
     const shownWrong   = chosenPrep === '' ? '-' : chosenPrep;
     const shownCorrect = correctPrep === '' ? '-' : correctPrep;
     return raw.replace(
@@ -61,62 +141,72 @@ function formatSentence(raw, chosenPrep, correctPrep) {
   }
 }
 
-/* ── Handle an answer button click ─────────────────── */
+/* ── Answer handling ────────────────────────────────── */
+
 async function handleAnswer(btn, chosenValue) {
   if (answered || !currentCard) return;
   answered = true;
-
-  // Disable all buttons
   ansBtns.forEach(b => b.disabled = true);
 
   const resp = await fetch('/api/answer', {
-    method: 'POST',
+    method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ card_id: currentCard.id, answer: chosenValue }),
+    body:    JSON.stringify({ card_id: currentCard.id, answer: chosenValue }),
   });
   const result = await resp.json();
 
-  // Style the clicked button
+  // Style buttons
   btn.classList.add(result.correct ? 'selected-correct' : 'selected-wrong');
-
-  // If wrong, also highlight the correct button
   if (!result.correct) {
     ansBtns.forEach(b => {
-      if (b.dataset.value === result.correct_prep) {
-        b.classList.add('selected-correct');
-      }
+      if (b.dataset.value === result.correct_prep) b.classList.add('selected-correct');
     });
   }
 
-  // Update sentence to show the answer
+  // Update sentence display
   sentenceEl.innerHTML = formatSentence(
-    currentCard.sentence,
-    chosenValue,
-    result.correct_prep
+    currentCard.sentence, chosenValue, result.correct_prep
   );
+
+  // Handle session progress
+  const ss = result.session_status;
+  if (ss) {
+    updateProgressBar(ss);
+    if (ss.complete) {
+      setTimeout(() => showComplete(ss.total), 600);
+      return;
+    }
+  }
 
   nextBtn.classList.remove('hidden');
 }
 
-/* ── Flip to translation ────────────────────────────── */
+function showComplete(total) {
+  cardFront.classList.add('hidden');
+  cardBack.classList.add('hidden');
+  nextBtn.classList.add('hidden');
+  completeMsgEl.textContent = `🎉 Session complete! All ${total} cards mastered.`;
+  completeCard.classList.remove('hidden');
+  sessionActive = false;
+}
+
+/* ── Wire events ────────────────────────────────────── */
+
+ansBtns.forEach(btn => {
+  btn.addEventListener('click', () => handleAnswer(btn, btn.dataset.value));
+});
+
 flipBtn.addEventListener('click', () => {
   cardFront.classList.add('hidden');
   cardBack.classList.remove('hidden');
 });
 
-/* ── Retour: flip back to question ─────────────────── */
 retourBtn.addEventListener('click', () => {
   cardBack.classList.add('hidden');
   cardFront.classList.remove('hidden');
 });
 
-/* ── Next card ──────────────────────────────────────── */
 nextBtn.addEventListener('click', loadCard);
 
-/* ── Wire answer buttons ────────────────────────────── */
-ansBtns.forEach(btn => {
-  btn.addEventListener('click', () => handleAnswer(btn, btn.dataset.value));
-});
-
-/* ── Start ──────────────────────────────────────────── */
+/* ── Init ───────────────────────────────────────────── */
 loadCard();

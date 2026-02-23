@@ -8,18 +8,59 @@
 </head>
 <body>
 
-  <div class="page-wrapper">
-    <h1>French Verb Prepositions</h1>
+  <!-- ── Top bar ─────────────────────────────────────────── -->
+  <header class="top-bar">
+    <span class="greeting">Bonjour, <strong>{{ username }}</strong></span>
+    <div class="top-bar-right">
+      <button class="icon-btn" id="prefs-open-btn" title="Preferences">⚙</button>
+      <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </div>
+  </header>
 
-    <!-- ── CARD ─────────────────────────────────────────── -->
+  <!-- ── Preferences panel (overlay) ────────────────────── -->
+  <div class="prefs-overlay hidden" id="prefs-overlay">
+    <div class="prefs-panel">
+      <h2>Preferences</h2>
+
+      <fieldset class="freq-fieldset">
+        <legend>Verb frequency group</legend>
+        <label><input type="radio" name="freq" value="">          All verbs</label>
+        <label><input type="radio" name="freq" value="1"> ★★★★  Very frequent</label>
+        <label><input type="radio" name="freq" value="2"> ★★★☆  Frequent</label>
+        <label><input type="radio" name="freq" value="3"> ★★☆☆  Sometimes used</label>
+        <label><input type="radio" name="freq" value="4"> ★☆☆☆  Rarely used</label>
+      </fieldset>
+
+      <div class="session-size-row">
+        <label for="session-size-input">Cards per session</label>
+        <input id="session-size-input" type="number" min="1" max="50" value="10">
+      </div>
+
+      <div class="prefs-actions">
+        <button class="start-btn" id="start-session-btn">Start Session</button>
+        <button class="cancel-btn" id="prefs-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main content ────────────────────────────────────── -->
+  <div class="page-wrapper">
+
+    <!-- Session progress bar (hidden when no session active) -->
+    <div class="progress-area hidden" id="progress-area">
+      <div class="progress-text" id="progress-text">Mastered: 0 / 0</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- ── Card scene ──────────────────────────────────────── -->
     <div class="card-scene">
 
       <!-- FRONT: sentence + answer buttons -->
       <div class="card" id="card-front">
         <button class="help-btn" id="flip-btn" title="See translation">?</button>
-
         <p class="sentence" id="sentence">Loading…</p>
-
         <div class="answer-row" id="answer-row">
           <button class="ans-btn" data-value="à">à</button>
           <button class="ans-btn" data-value="de">de</button>
@@ -33,9 +74,15 @@
         <button class="retour-btn" id="retour-btn">Retour</button>
       </div>
 
+      <!-- Session complete screen -->
+      <div class="card complete-card hidden" id="complete-card">
+        <p class="complete-msg" id="complete-msg"></p>
+        <button class="start-btn" id="new-session-btn">New Session</button>
+      </div>
+
     </div><!-- /.card-scene -->
 
-    <!-- Next card button (appears after an answer is given) -->
+    <!-- Next card button (appears after answering) -->
     <button class="next-btn hidden" id="next-btn">Prochain →</button>
 
   </div><!-- /.page-wrapper -->
