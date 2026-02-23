@@ -1,0 +1,54 @@
+import sqlite3
+import os
+
+DB_PATH = os.path.join(os.path.dirname(__file__), 'flashcards.db')
+SCHEMA_PATH = os.path.join(os.path.dirname(__file__), 'schema.sql')
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    conn = get_db()
+    with open(SCHEMA_PATH) as f:
+        conn.executescript(f.read())
+    conn.commit()
+    conn.close()
+
+
+def get_random_card(freq_filter=None):
+    conn = get_db()
+    try:
+        if freq_filter:
+            row = conn.execute(
+                'SELECT * FROM cards WHERE verb_freq = ? ORDER BY RANDOM() LIMIT 1',
+                (freq_filter,)
+            ).fetchone()
+        else:
+            row = conn.execute(
+                'SELECT * FROM cards ORDER BY RANDOM() LIMIT 1'
+            ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def get_card(card_id):
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT * FROM cards WHERE id = ?', (card_id,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def card_count():
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT COUNT(*) as n FROM cards').fetchone()
+        return row['n']
+    finally:
+        conn.close()

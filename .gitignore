@@ -1,11 +1,15 @@
-# Ignore virtual environment folder
+# Generated database — recreate with: python3 populate_db.py
+flashcards.db
+
+# Claude Code local settings
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
 .venv/
 venv/
-env/
 
-# Ignore compiled Python files
-*.pyc
-__pycache__/
-
-# Ignore environment files
-.env
+# OS
+.DS_Store
