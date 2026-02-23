@@ -1,0 +1,36 @@
+Some helpful hints
+----------------------------------------------------------------
+
+
+Q. How can I list the contents of the database, so I can check some things?
+
+A few easy options:
+
+1. Quick Python one-liner (from the project folder):
+
+python3 -c "
+import sqlite3, os
+conn = sqlite3.connect('flashcards.db')
+conn.row_factory = sqlite3.Row
+for row in conn.execute('SELECT id, verb_freq, correct_prep, sentence FROM cards ORDER BY verb_freq, correct_prep'):
+    print(f\"{row['id']:3d} [{row['verb_freq']}] [{row['correct_prep'] or '-':2s}]  {row['sentence']}\")"
+
+2. SQLite shell (built into macOS):
+
+sqlite3 flashcards.db
+
+Then inside the shell:
+
+.headers on
+.mode column
+SELECT id, verb_freq, correct_prep, sentence FROM cards ORDER BY verb_freq, correct_prep;
+.quit
+
+3. GUI — DB Browser for SQLite (free, very handy):
+
+brew install --cask db-browser-for-sqlite
+
+Then open flashcards.db in it — lets you browse, filter, and edit rows visually.
+
+I'd recommend option 3 if you plan to review and tweak sentences regularly. Option 1 is the fastest for a quick check right now.
+
