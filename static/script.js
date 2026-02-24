@@ -124,19 +124,45 @@ async function loadCard() {
 /* ── Sentence formatting ────────────────────────────── */
 
 function formatSentence(raw, chosenPrep, correctPrep) {
+  const VOWELS = 'aeiouAEIOUàâäéèêëîïôùûüœæÀÂÄÉÈÊËÎÏÔÙÛÜŒÆ';
+
+  // Returns true when 'de' should elide to 'd'' (next word starts with a vowel)
+  function deElidesHere() {
+    const idx = raw.indexOf('__');
+    if (idx === -1) return false;
+    const after = raw.slice(idx + 2).trimStart();
+    return after.length > 0 && VOWELS.includes(after[0]);
+  }
+
+  // Display form of a preposition, applying de → d' elision when needed
+  function displayForm(prep) {
+    if (prep === '') return '-';
+    if (prep === 'de' && deElidesHere()) return "d'";
+    return prep;
+  }
+
+  // Replace __ in raw, consuming the trailing space when eliding 'de' to 'd''
+  function replaceBlank(spanHtml, prepForElision) {
+    if (prepForElision === 'de' && deElidesHere()) {
+      const result = raw.replace('__ ', spanHtml);
+      if (result !== raw) return result; // space was present and consumed
+    }
+    return raw.replace('__', spanHtml);
+  }
+
   if (chosenPrep === null) {
     return raw.replace('__', '<span class="blank">__</span>');
   }
   const wasCorrect = (chosenPrep === correctPrep);
   if (wasCorrect) {
-    const display = chosenPrep === '' ? '-' : chosenPrep;
-    return raw.replace('__', `<span class="correct-word">${display}</span>`);
+    const display = displayForm(chosenPrep);
+    return replaceBlank(`<span class="correct-word">${display}</span>`, chosenPrep);
   } else {
     const shownWrong   = chosenPrep === '' ? '-' : chosenPrep;
-    const shownCorrect = correctPrep === '' ? '-' : correctPrep;
-    return raw.replace(
-      '__',
-      `<span class="wrong-word">${shownWrong}</span>&thinsp;<span class="correct-word">${shownCorrect}</span>`
+    const shownCorrect = displayForm(correctPrep);
+    return replaceBlank(
+      `<span class="wrong-word">${shownWrong}</span>&thinsp;<span class="correct-word">${shownCorrect}</span>`,
+      correctPrep
     );
   }
 }
