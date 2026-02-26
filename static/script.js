@@ -1,7 +1,9 @@
 /* ── State ─────────────────────────────────────────── */
-let currentCard   = null;   // card object from /api/card
-let answered      = false;  // has the user picked an answer this card?
-let sessionActive = false;  // is a practice session running?
+let currentCard      = null;   // card object from /api/card
+let answered         = false;  // has the user picked an answer this card?
+let sessionActive    = false;  // is a practice session running?
+let lastFreqPref     = null;   // freq_pref used for the last session
+let lastSessionSize  = 10;     // session_size used for the last session
 
 /* ── DOM refs ───────────────────────────────────────── */
 const sentenceEl      = document.getElementById('sentence');
@@ -22,6 +24,7 @@ const prefsOpenBtn    = document.getElementById('prefs-open-btn');
 const prefsCancelBtn  = document.getElementById('prefs-cancel-btn');
 const startSessionBtn = document.getElementById('start-session-btn');
 const newSessionBtn   = document.getElementById('new-session-btn');
+const redoSessionBtn  = document.getElementById('redo-session-btn');
 const sessionSizeInput = document.getElementById('session-size-input');
 const freqRadios      = Array.from(document.querySelectorAll('input[name="freq"]'));
 
@@ -57,6 +60,9 @@ async function startSession() {
   const size      = parseInt(sessionSizeInput.value, 10) || 10;
   const freqPref  = freqVal === '' ? null : parseInt(freqVal, 10);
 
+  lastFreqPref    = freqPref;
+  lastSessionSize = size;
+
   // Save preferences persistently
   await fetch('/api/preferences', {
     method:  'POST',
@@ -83,7 +89,26 @@ async function startSession() {
   loadCard();
 }
 
+async function redoSession() {
+  const resp = await fetch('/api/session/start', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ freq_pref: lastFreqPref, session_size: lastSessionSize }),
+  });
+
+  if (!resp.ok) {
+    alert('No cards found for that frequency group. Try a different selection.');
+    return;
+  }
+
+  const status  = await resp.json();
+  sessionActive = true;
+  updateProgressBar(status);
+  loadCard();
+}
+
 startSessionBtn.addEventListener('click', startSession);
+redoSessionBtn.addEventListener('click', redoSession);
 newSessionBtn.addEventListener('click', openPrefs);
 
 /* ── Progress bar ───────────────────────────────────── */
