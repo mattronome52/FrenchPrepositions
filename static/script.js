@@ -90,14 +90,13 @@ async function startSession() {
 }
 
 async function redoSession() {
-  const resp = await fetch('/api/session/start', {
+  const resp = await fetch('/api/session/redo', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ freq_pref: lastFreqPref, session_size: lastSessionSize }),
   });
 
   if (!resp.ok) {
-    alert('No cards found for that frequency group. Try a different selection.');
+    alert('Could not redo session. Please start a new session.');
     return;
   }
 

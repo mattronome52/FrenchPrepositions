@@ -175,14 +175,40 @@ def session_start():
     if not cards:
         return jsonify({'error': 'No cards match that filter.'}), 404
 
-    session['card_queue']    = [c['id'] for c in cards]
-    session['session_total'] = len(cards)
+    card_ids = [c['id'] for c in cards]
+    session['card_queue']       = card_ids
+    session['last_session_ids'] = card_ids
+    session['session_total']    = len(cards)
     session.modified = True
 
     return jsonify({
         'total':     len(cards),
         'mastered':  0,
         'remaining': len(cards),
+        'complete':  False,
+    })
+
+
+@app.route('/api/session/redo', methods=['POST'])
+@login_required
+def session_redo():
+    """Restart a session using the same cards as last time, in a new random order."""
+    import random
+    last_ids = session.get('last_session_ids')
+    if not last_ids:
+        return jsonify({'error': 'No previous session to redo.'}), 404
+
+    shuffled = last_ids[:]
+    random.shuffle(shuffled)
+
+    session['card_queue']    = shuffled
+    session['session_total'] = len(shuffled)
+    session.modified = True
+
+    return jsonify({
+        'total':     len(shuffled),
+        'mastered':  0,
+        'remaining': len(shuffled),
         'complete':  False,
     })
 
