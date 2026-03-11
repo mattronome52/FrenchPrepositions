@@ -34,3 +34,20 @@ Then open flashcards.db in it — lets you browse, filter, and edit rows visuall
 
 I'd recommend option 3 if you plan to review and tweak sentences regularly. Option 1 is the fastest for a quick check right now.
 
+---------- to see who has logged in ----------------
+Go to the exe.dev terminal for the project, and run:
+
+
+sqlite3 /home/exedev/FrenchPrepositions/flashcards.db "SELECT id, username, freq_pref, session_size FROM users ORDER BY id;"
+
+
+Q. Remind me, how do I run the app from your branch to test this change?
+
+From the worktree directory, run:
+
+cd /Users/mmorse/RaspberryPiProjects/python/FrenchFlashCards/FrenchPrepositions/.claude/worktrees/<claude's branch name>
+
+python3 app.py
+
+You may have to copy the .db file from the main branch to Claude's branch to make things work.
+
