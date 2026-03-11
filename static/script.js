@@ -259,4 +259,15 @@ retourBtn.addEventListener('click', () => {
 nextBtn.addEventListener('click', loadCard);
 
 /* ── Init ───────────────────────────────────────────── */
-loadCard();
+async function init() {
+  const resp   = await fetch('/api/session/status');
+  const status = await resp.json();
+  if (status.active && !status.complete) {
+    sessionActive = true;
+    updateProgressBar(status);
+    loadCard();
+  } else {
+    openPrefs();
+  }
+}
+init();
